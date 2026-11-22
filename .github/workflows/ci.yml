@@ -89,6 +89,32 @@ jobs:
           echo "dev server 冒烟通过 (HTTP 200, $(echo "$BODY" | wc -c) bytes)"
           kill $VITE_PID 2>/dev/null
 
+  # ===================== AI 规则卡点（只查新增行） =====================
+  # 存量的 50+ 处 backdrop-filter、40 处写死色值一律豁免；这道闸只拦「本次新增」。
+  # 规则源头是根目录 AGENTS.md；细则 docs/rules/01~04。
+  # 纯标准库、不装依赖，跑一次 < 1s。
+  agent-rules:
+    name: AI 规则卡点（新增行）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 取对比基线
+        run: git fetch origin main --depth=1 || true
+
+      - name: 新增行是否符合 AGENTS.md
+        run: |
+          BASE="origin/${{ github.base_ref || 'main' }}"
+          echo "基线：$BASE"
+          python scripts/verify_agent_rules.py --base "$BASE"
+
   # ===================== 图标与封装资产防回归（源级） =====================
   # EXE / APK 是 .gitignore 的本机产物，CI 上没有二进制，所以这一层校验的是
   # 「能进版本库的那一半」：图标源文件、生成器幂等、build.rs 依赖声明、
