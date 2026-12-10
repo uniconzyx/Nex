@@ -378,7 +378,7 @@ export const SequenceLine: React.FC<SeqProps> = ({ heading, steps, seed }) => {
             padding: '8px 16px',
             fontSize: 12.5,
             fontWeight: 600,
-            color: '#fff',
+            color: C.onAccent,
             cursor: 'pointer',
             background: filled ? `linear-gradient(135deg, ${C.ice}, ${C.iceDeep})` : C.iceSoft,
             fontFamily: SANS,
@@ -748,7 +748,7 @@ export const LabBossRaid: React.FC<BossProps> = ({ questions, seed }) => {
                 padding: '6px 14px',
                 fontSize: 12,
                 fontWeight: 600,
-                color: '#fff',
+                color: C.onAccent,
                 cursor: 'pointer',
                 background: `linear-gradient(135deg, ${C.ice}, ${C.iceDeep})`,
                 fontFamily: SANS,
@@ -856,7 +856,7 @@ export const CodeFill: React.FC<FillProps> = ({ code, marker, blanks, distractor
         })}
         className="km-scroll"
       >
-        <pre style={{ margin: 0, fontFamily: MONO, fontSize: 12, lineHeight: 1.75, color: '#DDEBF6' }}>
+        <pre style={{ margin: 0, fontFamily: MONO, fontSize: 12, lineHeight: 1.75, color: C.codeText }}>
           {lines.map((ln, li) => (
             <div key={li} style={{ display: 'flex', gap: 10 }}>
               <span style={{ color: 'rgba(160,200,230,0.35)', flex: '0 0 22px', textAlign: 'right', userSelect: 'none' }}>
@@ -896,7 +896,7 @@ export const CodeFill: React.FC<FillProps> = ({ code, marker, blanks, distractor
                           : good
                             ? 'rgba(var(--kmlab-mint-rgb),0.16)'
                             : 'rgba(140,200,255,0.10)',
-                        color: good ? '#8EF0D2' : 'rgba(200,228,245,0.6)',
+                        color: good ? C.codeOk : C.codeDim,
                         fontStyle: good ? 'normal' : 'italic',
                         textAlign: 'center',
                         cursor: good ? 'pointer' : 'default',
@@ -1319,7 +1319,7 @@ export const BlockAssemble: React.FC<DebugProps> = ({ mod, seed }) => {
         })}
         className="km-scroll"
       >
-        <pre style={{ margin: 0, fontFamily: MONO, fontSize: 12, lineHeight: 1.75, color: '#DDEBF6' }}>
+        <pre style={{ margin: 0, fontFamily: MONO, fontSize: 12, lineHeight: 1.75, color: C.codeText }}>
           {lines.map((ln, li) => (
             <div key={li} style={{ display: 'flex', gap: 10 }}>
               <span style={{ color: 'rgba(160,200,230,0.35)', flex: '0 0 22px', textAlign: 'right', userSelect: 'none' }}>
@@ -1365,7 +1365,7 @@ export const BlockAssemble: React.FC<DebugProps> = ({ mod, seed }) => {
                           : good
                             ? 'rgba(var(--kmlab-mint-rgb),0.16)'
                             : 'rgba(140,200,255,0.08)',
-                        color: good ? '#8EF0D2' : 'rgba(200,228,245,0.55)',
+                        color: good ? C.codeOk : C.codeDimSoft,
                         fontStyle: blk ? 'normal' : 'italic',
                         cursor: blk ? 'pointer' : 'default',
                         whiteSpace: 'pre-wrap',

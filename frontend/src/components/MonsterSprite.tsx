@@ -9,6 +9,15 @@
  *   tamed 眯眼 + 微笑 + 光环（已收服）
  *   hit   短暂受击（遭遇弹窗里用的抖动帧）
  * ============================================================================
+ *
+ * rule:allow-color-file —— 本文件出现的十六进制全部是**绘图参数**，不是 UI 主题色：
+ *   #25384c  描边 / 瞳孔
+ *   #fdfdff  眼白高光
+ * 不改用 CSS 变量或 lib/theme.ts 的理由有两条，都是硬的：
+ *   1) 它们以 `stroke=` / `fill=` 属性直接进 SVG。ZoomLightbox 会把 SVG 的
+ *      outerHTML 固化后塞进灯箱与导出流程，var() 字符串在那一刻拿不到计算值；
+ *   2) 怪物形象不随明暗主题变化（每道题哈希出的形象要稳定），本就不该跟主题令牌走。
+ * 新增绘图色请在本文件内用局部常量表达，并同步更新上面的清单。
  */
 import { seedOf, visualOf } from '../lib/bestiary';
 import type { Monster } from '../lib/gameTypes';

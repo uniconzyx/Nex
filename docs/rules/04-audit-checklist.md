@@ -17,9 +17,13 @@
 1. **类型**：新增代码有 `any`（`: any`、`<any>`、`as any`）？→ `[打回]`
    - 合法例外：`frontend/src/data/` 是生成物，不在审查范围。
 
-2. **颜色**：新增了写死的色值（`#xxxxxx`、`rgb(...)`），且不是 `var(--km-*)`？→ `[打回]`
+2. **颜色**：新增了写死的色值（`#xxxxxx`、`rgb(...)`），且没有引用定义点？→ `[打回]`
+   - 三个合法出口：CSS 用 `var(--km-*)`；TS 全局语义色用 `lib/theme.ts`；
+     实验台用 `components/lab/kit.tsx` 的 `C`。
    - 合法例外：`mask-image` / `-webkit-mask-*` 里的 `#000` 是遮罩值，不是可见颜色。
    - 合法例外：`rgba(...)` 作为 `box-shadow` / `outline` 的低透明度描边。
+   - 合法例外：文件前 30 行写了 `rule:allow-color-file` 并给出理由的，按该文件的
+     说明判（目前只有 `MonsterSprite.tsx` —— SVG 绘图参数，`var()` 会在灯箱固化时失效）。
    - 若确实是新色相（品红 / 青 / 黄），→ `[打回]`，项目只允许冰蓝系。
 
 3. **backdrop-filter**：新增了 `backdrop-filter`？→ `[打回]`

@@ -29,6 +29,7 @@ import {
   type TestCaseResult,
 } from '../lib/JudgeEngine';
 import { TONE_COLORS, type EnvReport, type JudgeLanguage } from '../lib/GoJudgeClient';
+import { PASS_BADGE } from '../lib/theme';
 import { renderMarkdown } from '../lib/markdown';
 import { recordAnswer } from '../lib/progress';
 import { submitDaily } from '../lib/daily';
@@ -391,9 +392,9 @@ export function JudgePanel({
               </button>
             </div>
           ) : (
-            <div className="cat-inline" style={{ background: '#F0FDF4', borderColor: '#BBF7D0' }}>
+            <div className="cat-inline" style={{ background: PASS_BADGE.bg, borderColor: PASS_BADGE.border }}>
               <img src="/assets/cppcat-avatar.png" alt="" />
-              <span className="cat-inline-text" style={{ color: '#15803D' }}>
+              <span className="cat-inline-text" style={{ color: PASS_BADGE.fg }}>
                 全部通过。想让凯喵看看还能怎么优化吗？
               </span>
             </div>

@@ -36,6 +36,8 @@
 
 import { invoke } from '@tauri-apps/api/core';
 
+import { TONE_COLORS as TONE_COLORS_SRC, type ToneColor } from './theme';
+
 /* ============================================================================
  * 1. 类型定义 —— 与 Rust 端逐字段对齐
  * ========================================================================== */
@@ -308,14 +310,21 @@ export const VERDICT_UI: Record<VerdictKind, VerdictUi> = {
   },
 };
 
-/** 色调 -> CSS 变量/十六进制（与 Nex 蓝白设计系统兼容，浅色主题）。 */
-export const TONE_COLORS: Record<Tone, { bg: string; fg: string; border: string }> = {
-  success: { bg: '#ECFDF5', fg: '#047857', border: '#A7F3D0' },
-  error: { bg: '#FEF2F2', fg: '#B91C1C', border: '#FECACA' },
-  warning: { bg: '#FFFBEB', fg: '#B45309', border: '#FDE68A' },
-  info: { bg: '#EFF6FF', fg: '#1D4ED8', border: '#BFDBFE' },
-  neutral: { bg: '#F8FAFC', fg: '#475569', border: '#E2E8F0' },
-};
+/**
+ * 色调 -> 底色/前景/描边。
+ *
+ * 色值定义已收拢到 `lib/theme.ts`（TS 侧色彩唯一来源），这里只做转出，
+ * 既有 `import { TONE_COLORS } from '../lib/GoJudgeClient'` 的调用点无需改动。
+ */
+
+/**
+ * 编译期护栏：`Tone` 新增变体（如 Rust 端加了判定类型）而 theme.ts 没补色时，
+ * 这里直接编译失败——否则 TONE_COLORS[tone] 会在运行时静默取到 undefined。
+ */
+const _toneCompleteness: Record<Tone, ToneColor> = TONE_COLORS_SRC;
+void _toneCompleteness;
+
+export { TONE_COLORS_SRC as TONE_COLORS };
 
 /** 把底层 Verdict 映射成 UI 可直接渲染的结构。未知 kind 有兜底，不会抛。 */
 export function mapVerdictToUi(v: Verdict): VerdictUi {
@@ -449,7 +458,9 @@ export class GoJudgeClient {
 
   constructor(opts: GoJudgeClientOptions = {}) {
     this.retries = opts.retries ?? 0;
-    this.log = opts.onLog ?? ((m) => console.log('[GoJudgeClient]', m));
+    // 默认日志走 debug 通道：DevTools 默认不展开，需要排查时切到 Verbose 即可，
+    // 又不会在正常使用时刷屏。调用方仍可用 onLog 完全接管。
+    this.log = opts.onLog ?? ((m) => console.debug('[GoJudgeClient]', m));
     this.mode = opts.mode ?? readStoredMode();
     this.lanTimeoutMs = opts.lanTimeoutMs ?? 120_000;
     if (opts.lanBaseUrl) this.setLanBaseUrl(opts.lanBaseUrl);

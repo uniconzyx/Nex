@@ -16,6 +16,8 @@ export type Theme = 'light' | 'dark';
 
 /* ------------------------------------------------------------------ 金币 */
 
+import { RARITY_COLOR } from './theme';
+
 /** 一笔金币变动。只保留最近 50 条，背包页展示最近 10 笔。 */
 export interface CoinEntry {
   ts: number;
@@ -58,10 +60,10 @@ export const RARITY_META: Record<
   Rarity,
   { label: string; color: string; coin: number; ring: string }
 > = {
-  common: { label: '普通', color: '#7f9bb5', coin: 6, ring: 'rgb(127 155 181 / 0.5)' },
-  elite: { label: '精英', color: '#5b9bd5', coin: 12, ring: 'rgb(91 155 213 / 0.55)' },
-  boss: { label: '首领', color: '#9b6ed8', coin: 24, ring: 'rgb(155 110 216 / 0.55)' },
-  shiny: { label: '变异', color: '#c9971f', coin: 36, ring: 'rgb(201 151 31 / 0.6)' },
+  common: { label: '普通', ...RARITY_COLOR.common, coin: 6 },
+  elite: { label: '精英', ...RARITY_COLOR.elite, coin: 12 },
+  boss: { label: '首领', ...RARITY_COLOR.boss, coin: 24 },
+  shiny: { label: '变异', ...RARITY_COLOR.shiny, coin: 36 },
 };
 
 /**

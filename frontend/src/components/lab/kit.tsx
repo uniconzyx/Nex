@@ -34,6 +34,19 @@ export const C = {
   coralDeep: 'var(--kmlab-coral-deep)',
   amber: 'var(--km-warning)',
   white: 'var(--kmlab-white)',
+
+  /* 以下四个是**固定色**，刻意不指向 CSS 变量：
+     它们只出现在「恒定深色」的代码区与强调按钮上。若改用 --kmlab-white
+     之类的令牌，暗色主题下令牌值会变成深灰（如 #24303f），文字直接看不见。 */
+  /** 强调色按钮上的文字：恒为白 */
+  onAccent: '#fff',
+  /** 深色代码区正文 */
+  codeText: '#DDEBF6',
+  /** 深色代码区的成功色（比 mintDeep 更亮，是专为深底选的） */
+  codeOk: '#8EF0D2',
+  /** 深色代码区的弱化说明文字（两档透明度对应两处不同密度的面板） */
+  codeDim: 'rgba(200,228,245,0.6)',
+  codeDimSoft: 'rgba(200,228,245,0.55)',
 } as const;
 
 export const MONO =

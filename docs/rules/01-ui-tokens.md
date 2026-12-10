@@ -2,10 +2,20 @@
 
 > 开发到 UI 时读这篇。读完不必再读 `liquidglass.css` 全文（3500+ 行）。
 
-## 一、颜色只有一个源
+## 一、颜色只有三个定义点
 
-`frontend/src/styles/liquidglass.css` 的 `.km-app{}` 是**唯一色源**。新组件一律
-`var(--km-xxx, 兜底值)`，**不许写死色值**。
+**新增色值不许写在使用它的文件里**，一律引用下面的定义点；三条通道各有归属，别混用。
+
+| 定义点 | 管什么 | 怎么用 |
+|---|---|---|
+| `frontend/src/styles/liquidglass.css` 的 `.km-app{}` | 全局 UI 令牌 | CSS 里写 `var(--km-accent)`，可带兜底 `var(--km-accent, #5db4e5)` |
+| `frontend/src/lib/theme.ts` | TS 里的语义色（判题五态、稀有度、情绪、职级、通过徽标） | `import { TONE_COLORS } from '../lib/theme'` |
+| `frontend/src/components/lab/kit.tsx` 的 `C` | 实验台（lab）区，对应 CSS 侧 `--kmlab-*` | `import { C } from './kit'`，用 `C.mintDeep` |
+
+**为什么 TS 需要单独一个源**：有些颜色必须以字符串进 JS —— SVG 渐变 `stopColor`、
+canvas 绘制参数、`style={{ color }}` 的状态映射。CSS 变量读不到（`getComputedStyle`
+只能在浏览器里跑，且拿不到 `.km-app` 之外的继承值），所以只能有一份字面量。
+这份字面量集中放，改主题时才不用全仓搜索。
 
 常查的几组（值以文件为准，别照抄本文档）：
 
@@ -19,6 +29,18 @@
 
 深色主题由 `.km-app[data-km-theme='dark']` 换值，**不要另写一套 dark 变量**，
 也不要在组件里判断主题后传色值。
+
+⚠️ `theme.ts` 里的颜色**不随主题切换**（JS 读不到运行时变量值）。所以那里只放
+「含义固定、不该跟着主题变」的色；需要随主题走的，用 CSS 令牌。
+
+### 豁免：唯一两个例外的写法
+
+1. **色彩定义点本身**：`lib/theme.ts`、`components/lab/kit.tsx` —— 由脚本白名单放行。
+2. **SVG 绘图参数**：在文件前 30 行写 `rule:allow-color-file` 并说明理由。
+   目前只有 `components/MonsterSprite.tsx`（描边 `#25384c`、眼白 `#fdfdff`）。
+   它必须豁免而不是改用变量，原因见第六节：`outerHTML` 固化拿不到 `var()`。
+
+`scripts/verify_agent_rules.py` 会把这两个例外**在输出里列出来**，不是静默放过。
 
 ## 二、裸写 `.km-main` 会压掉窄屏
 

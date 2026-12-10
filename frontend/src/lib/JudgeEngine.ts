@@ -252,7 +252,8 @@ export class JudgeEngine {
 
   constructor(opts: JudgeEngineOptions = {}) {
     this.forceChannel = opts.forceChannel;
-    this.log = opts.onLog ?? ((m) => console.log('[JudgeEngine]', m));
+    // 默认日志走 debug 通道（理由同 GoJudgeClient）：不刷屏，需要时可开 Verbose。
+    this.log = opts.onLog ?? ((m) => console.debug('[JudgeEngine]', m));
     this.timeoutMs = opts.timeoutMs ?? DEFAULT_LIMITS.timeoutMs;
 
     this.judge = new GoJudgeClient({ onLog: this.log });

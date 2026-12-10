@@ -22,6 +22,7 @@ import {
 } from '../data/resume';
 import { AGENT_PROJECTS, AGENT_PATH, AGENT_AUDIENCES } from '../data/agentProjects';
 import type { KmPage } from '../lib/nav';
+import { AUDIENCE_COLOR, LEVEL_COLOR } from '../lib/theme';
 import './EmploymentPage.css';
 
 /** 复制 Markdown 到剪贴板：安全上下文走 navigator.clipboard，否则降级 textarea+execCommand */
@@ -470,16 +471,16 @@ function ProjectPanel({ onNavigate }: { onNavigate?: (p: KmPage) => void }) {
 
 /** 难度配色：入门=绿 / 进阶=蓝 / 挑战=紫 */
 function lvlColor(level: string): string {
-  if (level === '入门') return '#2ea043';
-  if (level === '挑战') return '#b98cff';
-  return '#4f9dff';
+  if (level === '入门') return LEVEL_COLOR.entry;
+  if (level === '挑战') return LEVEL_COLOR.challenge;
+  return LEVEL_COLOR.advanced;
 }
 
 /** 人群配色：校招=青 / 社招=橙 / 通用=灰蓝 */
 function audColor(aud: string): string {
-  if (aud === '校招') return '#11a8a8';
-  if (aud === '社招') return '#e8913a';
-  return '#6b7a90';
+  if (aud === '校招') return AUDIENCE_COLOR.campus;
+  if (aud === '社招') return AUDIENCE_COLOR.social;
+  return AUDIENCE_COLOR.general;
 }
 
 const ENTRIES: { key: EmpTab; emoji: string; label: string; desc: string }[] = [

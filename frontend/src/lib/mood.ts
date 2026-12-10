@@ -23,6 +23,7 @@ import { useEffect, useState } from 'react';
 
 import { pageLabel } from './nav';
 import type { KmPage } from './nav';
+import { MOOD_AURA } from './theme';
 
 /* ---------------------------------------------------------------- 类型 */
 
@@ -78,7 +79,7 @@ export const MOODS: Record<MoodKey, MoodDef> = {
     key: 'celebrate',
     label: '庆祝',
     emoji: '🎉',
-    aura: '#ffc44d',
+    aura: MOOD_AURA.celebrate,
     say: (c) =>
       `今日试炼 ${c.dailyDone}/${c.dailyTotal} 全清！今天手感是真的好，别把这股劲浪费了～`,
   },
@@ -86,7 +87,7 @@ export const MOODS: Record<MoodKey, MoodDef> = {
     key: 'aggrieved',
     label: '委屈',
     emoji: '🥺',
-    aura: '#93a9cc',
+    aura: MOOD_AURA.aggrieved,
     say: (c) =>
       `图鉴里还压着 ${c.wild} 只没打赢的小怪…我有点慌。今天先挑一只收掉，好不好？`,
   },
@@ -94,14 +95,14 @@ export const MOODS: Record<MoodKey, MoodDef> = {
     key: 'shy',
     label: '害羞',
     emoji: '😳',
-    aura: '#ff9dbf',
+    aura: MOOD_AURA.shy,
     say: (c) => `连签 ${c.streak} 天了…你每天都来，我、我有点不好意思。`,
   },
   happy: {
     key: 'happy',
     label: '开心',
     emoji: '😊',
-    aura: '#ffd05e',
+    aura: MOOD_AURA.happy,
     say: (c) =>
       c.doneChapters > 0
         ? `今天你来了，签到记上了。已经掌握 ${c.doneChapters} 章，稳步走就好～`
@@ -111,14 +112,14 @@ export const MOODS: Record<MoodKey, MoodDef> = {
     key: 'think',
     label: '陪你思考',
     emoji: '🤔',
-    aura: '#7cc0ff',
+    aura: MOOD_AURA.think,
     say: (c) => `${pageLabel(c.page)} 这块我陪你一起啃，卡住了就把题丢给我。`,
   },
   idle: {
     key: 'idle',
     label: '发呆',
     emoji: '🐾',
-    aura: '#9ec7f0',
+    aura: MOOD_AURA.idle,
     say: (c) =>
       c.hour >= 1 && c.hour < 5
         ? '这个点还没打卡…要不今天到这儿，明天我还在。'
@@ -128,7 +129,7 @@ export const MOODS: Record<MoodKey, MoodDef> = {
     key: 'sleepy',
     label: '待唤醒',
     emoji: '😴',
-    aura: '#8ea6c8',
+    aura: MOOD_AURA.sleepy,
     say: (c) =>
       c.hour >= 1 && c.hour < 5
         ? '这个点还没睡啊…随便做一道就收工，好吗？'

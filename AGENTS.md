@@ -12,8 +12,11 @@
 漏跑，CI 的 `content-health` 必红。
 
 ## 3 视觉铁律
-颜色唯一源是 `liquidglass.css` 的 `.km-app{}`；只用 `--km-accent #5b9bd5`、`--km-accent-ink #2f6494`，
-不引入品红/青/黄撞色。**禁止新增 `backdrop-filter`** —— WebView2 与低端安卓会输出黑帧。
+颜色只有三个定义点：CSS 侧 `liquidglass.css` 的 `.km-app{}`、TS 全局语义色 `lib/theme.ts`、
+实验台 `components/lab/kit.tsx` 的 `C`。**其余文件一律引用，不许写字面色值**；
+真有例外（如 SVG 绘图参数）要在文件前 30 行写 `rule:allow-color-file` 并给理由。
+只用 `--km-accent #5b9bd5`、`--km-accent-ink #2f6494`，不引入品红/青/黄撞色。
+**禁止新增 `backdrop-filter`** —— WebView2 与低端安卓会输出黑帧。
 
 ## 4 全屏浮层必须 Portal
 `.km-app` 有 `transform`/`backdrop-filter`，会创建包含块，`position:fixed` 会失效。

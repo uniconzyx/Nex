@@ -59,8 +59,21 @@ CODE_RULES = [
 HEX_RULE = (
     "新增写死色值",
     re.compile(r"#[0-9a-fA-F]{3,8}\b"),
-    "改用 var(--km-*)，唯一色源在 liquidglass.css 的 .km-app{}",
+    "CSS 侧用 var(--km-*)，TS 侧从 lib/theme.ts 引用；色值定义点只有下面两处",
 )
+
+# TS 侧色彩定义点：这两个文件允许出现字面色值，其余文件一律引用。
+# 为什么不合并成一个：全局 UI 用 lib/theme.ts（配 liquidglass.css 的 .km-app{}），
+# 实验台自带一套 --kmlab-* 令牌与明暗双主题，TS 侧入口在 kit.tsx 的 C。
+COLOR_SOURCE_FILES = {
+    "frontend/src/lib/theme.ts",
+    "frontend/src/components/lab/kit.tsx",
+}
+
+# 文件级豁免：写在文件前 30 行内即可让该文件的**色值规则**失效（不动 any / console.log）。
+# 只给「色值本就是绘图参数、且换成变量会真的坏掉」的文件用，例如 MonsterSprite 的 SVG。
+ALLOW_COLOR_FILE_MARKER = "rule:allow-color-file"
+MARKER_SCAN_LINES = 30
 
 
 def git(*args: str) -> subprocess.CompletedProcess:
@@ -145,13 +158,36 @@ def is_comment_line(line: str) -> bool:
     return s.startswith(("//", "/*", "*"))
 
 
+def allows_literal_colors(path: str) -> bool:
+    """该文件是否允许出现字面色值。
+
+    两条通道，都要显式声明，不接受隐式推断：
+      1) 在 COLOR_SOURCE_FILES 里（色彩定义点本身）；
+      2) 文件前 30 行出现 `rule:allow-color-file` 标记（附理由）。
+    diff 模式下新文件可能还没落盘，读不到就按「不允许」处理（保守）。
+    """
+    if path in COLOR_SOURCE_FILES:
+        return True
+    try:
+        text = (ROOT / path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    head = text.splitlines()[:MARKER_SCAN_LINES]
+    return any(ALLOW_COLOR_FILE_MARKER in line for line in head)
+
+
 def audit(files: dict[str, list[tuple[int, str]]], strict_hex: bool):
     errors: list[str] = []
     warns: list[str] = []
+    exempt: list[str] = []
 
     for path, lines in sorted(files.items()):
         if not path.endswith(CODE_SUFFIX):
             continue
+        color_ok = allows_literal_colors(path)
+        if color_ok:
+            exempt.append(path)
+
         for lineno, line in lines:
             if is_comment_line(line):
                 continue
@@ -160,12 +196,14 @@ def audit(files: dict[str, list[tuple[int, str]]], strict_hex: bool):
                 if pattern.search(line):
                     errors.append(f"{path}:{lineno}  [{name}] {line.strip()[:110]}\n    → {hint}")
 
+            if color_ok:
+                continue
             m = HEX_RULE[1].search(line)
             if m and "var(--" not in line:
                 msg = f"{path}:{lineno}  [{HEX_RULE[0]}] {line.strip()[:110]}\n    → {HEX_RULE[2]}"
                 (errors if strict_hex else warns).append(msg)
 
-    return errors, warns
+    return errors, warns, exempt
 
 
 def main() -> int:
@@ -190,10 +228,16 @@ def main() -> int:
         print(f"通过：{mode} 下没有前端新增行")
         return 0
 
-    errors, warns = audit(files, args.strict_hex)
+    errors, warns, exempt = audit(files, args.strict_hex)
 
     total = sum(len(v) for v in files.values())
     print(f"模式：{mode}；扫描 {len(files)} 个文件 / {total} 行新增\n")
+
+    if exempt:
+        print(f"色值豁免 {len(exempt)} 个文件（定义点 / 已声明理由）：")
+        for e in exempt:
+            print(f"  {e}")
+        print()
 
     if warns:
         print(f"警告 {len(warns)} 条（不阻塞）：")
